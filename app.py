@@ -110,6 +110,8 @@ def index():
         if not api_key:
             return render_template("index.html", error="يرجى إدخال مفتاح GEMINI_API_KEY أو ضبطه في إعدادات Render.")
 
+        manual_session_date = (request.form.get("session_date") or "").strip()
+
         files = request.files.getlist("images")
         valid_images = []
         for f in files:
@@ -137,6 +139,9 @@ def index():
                 ),
             )
             data = extract_json(response.text or "{}")
+            if manual_session_date:
+                data["session_date"] = manual_session_date
+
             docx_stream = fill_template(data, TEMPLATE_PATH)
             date_part = re.sub(r"[^\w\-]+", "-", str(data.get("session_date") or "كشف-الجلسات")).strip("-")
             filename = f"كشف-الجلسات-{date_part or 'output'}.docx"
